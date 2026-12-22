@@ -13,16 +13,17 @@ Juego web de preguntas y respuestas hecho para Desarrollo Web en Entorno Servido
 
 ## Instalación local
 
-Necesitas **Node.js 22 o superior**, npm y MySQL o MariaDB. Para usar la llamada también necesitas MongoDB.
+Necesitas **Node.js 24 LTS (o 22.18+ de la rama 22)**, npm y MySQL o MariaDB. Para usar la llamada también necesitas MongoDB.
 
 1. Ejecuta `npm ci` en la carpeta del proyecto.
 2. Crea una base de datos llamada `ej4` e importa [database/esquema.sql](database/esquema.sql).
-3. Copia [`.env.example`](.env.example) a `.env` en la raíz del proyecto(el .env.example es el .env funcional).
+3. Copia [`.env.example`](.env.example) a `.env` en la raíz del proyecto.
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
+Completa `DB_USER` y `DB_PASSWORD` con tu cuenta de MySQL y genera un valor privado para `SECRETORPRIVATEKEY` con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. La plantilla trae el ID público del ejercicio para Google y la conexión local de MongoDB. Google requiere que `http://localhost:9090` esté autorizado en el cliente web de Google Cloud.
 
 4. Ejecuta `npm start` y abre [http://localhost:9090](http://localhost:9090).
 
@@ -37,6 +38,14 @@ Read-Host "Clave del administrador" -MaskInput | node database/crear-admin.js 12
 ```
 
 Usa alguna de las categorías del filtro: **Informática**, **Informática básica**, **Hardware**, **Redes**, **Web**, **Programación** o **Bases de datos**. Para probar una partida de tres niveles, crea al menos una pregunta válida en cada nivel del 1 al 3.
+
+## Cache del ranking con Redis
+
+Para activar la cache, arranca Redis con `docker compose -f compose.redis.yaml up -d`, configura
+`REDIS_URL=redis://127.0.0.1:6380` en tu `.env` y reinicia Ej4. El ranking de usuarios se guarda
+durante 60 segundos y se invalida al finalizar una partida. Si Redis no esta disponible, el
+ranking se consulta en MySQL. La conexion y el uso de `get`, `setEx` y `del` siguen el
+ejemplo `API_Cache_Redis`.
 
 ## Rutas de la API
 
@@ -67,3 +76,21 @@ Para probar **Llamada**, abre dos sesiones con cuentas distintas. En una de ella
 - **APIMySQLValidator_ESM** para la validación en las rutas con `express-validator`.
 - **Node_JWT_Google** para verificar las credenciales de Google.
 - **WebSocketsSocketsIOVariosPuertos_ESM** y **APIconMongoose_ESM** para la sala de llamada y el modelo de conversaciones.
+
+## GraphQL y Sequelize
+
+La API REST y GraphQL comparten el mismo servidor. Envía un POST a `/graphql` con un cuerpo JSON
+que contenga `query`. Puedes consultar `rankingUsuarios`, `premios` y `misEstadisticas`.
+La consulta personal requiere el JWT en `x-token`.
+
+```graphql
+{
+  rankingUsuarios { concursante puntuacion premio_acumulado }
+  premios { total }
+}
+```
+
+El montaje de Apollo y los archivos `typeDefs` y `resolvers` siguen `GraphQLyRest`.
+La conexión y el modelo `Partida` siguen `APIconSequelize_ESM`.
+Sequelize lee las tablas del esquema existente para consultar partidas del ranking y sumar premios.
+Las jugadas mantienen las transacciones MySQL de Ej4 y no se necesita ninguna migración nueva.

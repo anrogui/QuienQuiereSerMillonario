@@ -1,5 +1,18 @@
 import {Conexion} from '../database/Conexion.js';
 
+const claveRanking = 'ej4:' + process.env.DB_DATABASE + ':ranking:usuarios';
+
+// Esto hace que el ranking se vuelva a calcular tras finalizar una partida.
+async function borrarRanking(redisClient) {
+    if (!redisClient?.isReady) return;
+    try {
+        await redisClient.del(claveRanking);
+    } catch (error) {
+        console.error('Redis:', error.message);
+    }
+}
+
+
 function responderError(res, error) {
     if (error === 'NO_ROWS') return res.status(404).json({msg: 'Partida no encontrada.'});
     if (error.status) return res.status(error.status).json({msg: error.message});
@@ -69,7 +82,25 @@ class PartidaController {
 
     async getRankingUsuarios(req, res) {
         try {
-            res.json(await this.conexion.getRankingUsuarios());
+            const redisClient = req.app.locals.redisClient;
+            if (redisClient?.isReady) {
+                try {
+                    const guardado = await redisClient.get(claveRanking);
+                    if (guardado) return res.json(JSON.parse(guardado));
+                } catch (error) {
+                    console.error('Redis:', error.message);
+                }
+            }
+
+            const ranking = await this.conexion.getRankingUsuarios();
+            if (redisClient?.isReady) {
+                try {
+                    await redisClient.setEx(claveRanking, 60, JSON.stringify(ranking));
+                } catch (error) {
+                    console.error('Redis:', error.message);
+                }
+            }
+            res.json(ranking);
         } catch (error) {
             responderError(res, error);
         }
@@ -95,6 +126,7 @@ class PartidaController {
         const {id_pregunta, respuesta} = req.body ?? {};
         try {
             const resultado = await this.conexion.responderPregunta(req.params.id, req.dniToken, id_pregunta, respuesta);
+            if (resultado.estado === 'finalizada') await borrarRanking(req.app.locals.redisClient);
             res.json(resultado);
         } catch (error) {
             responderError(res, error);
@@ -113,6 +145,7 @@ class PartidaController {
     async finalizarPartida(req, res) {
         try {
             const partida = await this.conexion.finalizarPartida(req.params.id, req.dniToken);
+            await borrarRanking(req.app.locals.redisClient);
             res.json(partida);
         } catch (error) {
             responderError(res, error);

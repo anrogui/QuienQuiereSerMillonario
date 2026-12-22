@@ -1,3 +1,4 @@
+import Partida from '../models/Partida.js';
 import mysql from 'mysql2';
 import kleur from 'kleur';
 import {randomInt} from 'node:crypto';
@@ -320,10 +321,8 @@ class Conexion {
     }
 
     async getPremios() {
-        const [[premios]] = await this.pool.promise().query(
-            "SELECT COALESCE(SUM(premio_acumulado), 0) AS total FROM partidas WHERE estado = 'finalizada'"
-        );
-        return premios;
+        const total = await Partida.sum('premio_acumulado', {where: {estado: 'finalizada'}});
+        return {total: total ?? 0};
     }
 
     // Esto hace el resumen de las partidas terminadas de un concursante.
@@ -347,8 +346,7 @@ class Conexion {
     }
 
     async getRanking() {
-        const [ranking] = await this.pool.promise().query('SELECT id, concursante, puntuacion, premio_acumulado, estado FROM partidas ORDER BY premio_acumulado DESC, puntuacion DESC');
-        return ranking;
+        return Partida.findAll({order: [['premio_acumulado', 'DESC'], ['puntuacion', 'DESC']], raw: true});
     }
 
 
