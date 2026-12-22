@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Concurso de preguntas</title>
+    <link rel="stylesheet" href="/estilos.css?v=modal-respuesta">
+    <script defer src="/socket.io/socket.io.js"></script>
+    <script defer src="/cliente.js?v=modal-respuesta"></script>
+</head>
+<body>
+    <main>
+        <header><h1>Concurso de preguntas</h1><button id="salir" hidden>Cerrar sesión</button></header>
+        <dialog id="modal-aviso" aria-labelledby="titulo-aviso" aria-describedby="aviso">
+            <h2 id="titulo-aviso">Aviso</h2>
+            <p id="aviso"></p>
+            <form method="dialog">
+                <button autofocus>Aceptar</button>
+            </form>
+        </dialog>
+
+        <section id="acceso">
+            <h2>Iniciar sesión</h2>
+            <form id="login">
+                <label>DNI <input name="dni" autocomplete="username" maxlength="20" required></label>
+                <label>Clave <input name="clave" type="password" autocomplete="current-password" required></label>
+                <div class="acciones">
+                    <button>Entrar</button>
+                    <button name="registrar">Registrarme</button>
+                </div>
+            </form>
+            <div id="boton-google"></div>
+        </section>
+
+        <section id="juego" hidden>
+            <h2>Partida</h2>
+            <form id="inicio">
+                <label>Nombre del concursante <input name="concursante" maxlength="100" required></label>
+                <button>Empezar partida</button>
+            </form>
+            <p id="marcador" aria-live="polite"></p>
+            <div id="ronda" hidden>
+                <p id="detalle"></p>
+                <h3 id="enunciado"></h3>
+                <div id="opciones"></div>
+                <div class="acciones">
+                    <button data-comodin="50-50">50:50</button>
+                    <button data-comodin="publico">Público</button>
+                    <button data-comodin="segunda-oportunidad">Segunda oportunidad</button>
+                    <button id="llamar">Llamada</button>
+                </div>
+                <p id="resultado-comodin" aria-live="polite"></p>
+            </div>
+            <button id="finalizar" hidden>Finalizar partida</button>
+        </section>
+
+        <section id="chat" hidden>
+            <h2>Llamada <span id="tiempo"></span></h2>
+            <p id="pregunta-chat"></p>
+            <ul id="mensajes" aria-live="polite"></ul>
+            <form id="mensaje">
+                <label>Mensaje <input name="texto" maxlength="300" required></label>
+                <button>Enviar</button>
+            </form>
+        </section>
+
+        <section id="admin" hidden>
+            <h2>Añadir pregunta</h2>
+            <form id="pregunta">
+                <label>Enunciado <input name="enunciado" maxlength="255" required></label>
+                <label>Categoría <input name="categoria" maxlength="100" required></label>
+                <div class="columnas">
+                    <label>Opción A <input name="respuesta_a" maxlength="150" required></label>
+                    <label>Opción B <input name="respuesta_b" maxlength="150" required></label>
+                    <label>Opción C <input name="respuesta_c" maxlength="150" required></label>
+                    <label>Opción D <input name="respuesta_d" maxlength="150" required></label>
+                    <label>Correcta <select name="respuesta_correcta"><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+                    <label>Dificultad <input name="dificultad" type="number" min="1" max="100" value="1" required></label>
+                </div>
+                <button>Guardar pregunta</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Resultados</h2>
+            <div class="acciones">
+                <button id="ranking">Ver ranking</button>
+                <button id="estadisticas" hidden>Mis estadísticas</button>
+            </div>
+            <div id="resultados" aria-live="polite"></div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+:root {
+    font: 16px/1.5 system-ui, sans-serif;
+    color: #172539;
+    background: #edf2f7;
+}
+
+body { margin: 0; }
+main { width: min(44rem, calc(100% - 2rem)); margin: 2rem auto; }
+header, .acciones { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+header { justify-content: space-between; }
+h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.4rem); }
+h2 { margin: 0 0 .75rem; font-size: 1.25rem; }
+h3, p { margin: .6rem 0; }
+section { margin: 1rem 0; padding: 1.2rem; background: white; border: 1px solid #d5deea; border-radius: .75rem; }
+form, label, #opciones { display: grid; gap: .45rem; }
+form { gap: .8rem; }
+.columnas { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+button, input, select { font: inherit; border: 1px solid #8b9bb1; border-radius: .4rem; padding: .5rem .65rem; }
+button { width: fit-content; color: white; background: #204782; border-color: #204782; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+#opciones button { width: 100%; text-align: left; background: #edf3fd; color: #173967; }
+#opciones, #finalizar { margin: .85rem 0; }
+#marcador { font-weight: 650; }
+#modal-aviso {
+    width: min(25rem, calc(100% - 3rem));
+    padding: 1.4rem;
+    color: inherit;
+    border: 1px solid #d5deea;
+    border-radius: .75rem;
+}
+#modal-aviso::backdrop { background: rgb(23 37 57 / 55%); }
+#modal-aviso[data-error="true"] h2 { color: #a42525; }
+#modal-aviso form { margin-top: 1rem; justify-items: end; }
+#mensajes { overflow: auto; max-height: 12rem; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
